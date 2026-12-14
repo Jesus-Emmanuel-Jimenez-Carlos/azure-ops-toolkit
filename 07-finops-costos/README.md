@@ -18,6 +18,7 @@ encontrar lo que cobra sin usarse y medir qué VMs están sobradas.
 | ------- | ----------- |
 | `cost-alerts.sh` | Presupuestos, discos sin usar y VMs sobredimensionadas con Azure CLI. |
 | `cost-alerts.ps1` | Lo mismo con el módulo Az de PowerShell. |
+| `discos-sin-usar.sh` | Un solo comando para listar los discos administrados sin ninguna VM asociada que siguen cobrando. |
 
 ## Requisitos previos
 
@@ -54,6 +55,10 @@ acciones.
 # VMs con CPU promedio menor al 10% en los últimos 7 días
 ./cost-alerts.sh oversized-vms --threshold 10 --days 7
 
+# El mismo listado de discos sin usar, en un solo comando
+./discos-sin-usar.sh
+./discos-sin-usar.sh --resource-group rg-operaciones
+./discos-sin-usar.sh --format json
 ```
 
 ```powershell
