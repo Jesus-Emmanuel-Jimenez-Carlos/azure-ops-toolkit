@@ -1,0 +1,14 @@
+# Terraform: estado local, variables con valores y CLI
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Certificado raíz P2S: la clave privada nunca se versiona
+certs-p2s/

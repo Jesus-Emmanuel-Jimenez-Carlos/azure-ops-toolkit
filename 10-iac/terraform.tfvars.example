@@ -1,0 +1,19 @@
+# Valores de ejemplo para el despliegue Terraform de la red virtual segura.
+# Copia este archivo como terraform.tfvars y ajusta lo que necesites:
+#   cp terraform.tfvars.example terraform.tfvars
+#
+# terraform.tfvars NO se sube al repositorio (está en .gitignore).
+# No escribas aquí el certificado: vpn_root_cert_data se pasa con la
+# variable de entorno TF_VAR_vpn_root_cert_data o con -var, nunca en un
+# archivo versionado.
+
+resource_group        = "rg-red-segura"
+location             = "mexicocentral"
+vnet_name            = "vnet-corporativa"
+vnet_address_prefix  = "10.10.0.0/16"
+app_subnet_prefix    = "10.10.1.0/24"
+data_subnet_prefix   = "10.10.2.0/24"
+bastion_subnet_prefix = "10.10.3.0/26"
+gateway_subnet_prefix = "10.10.4.0/24"
+with_vpn             = false
+vpn_client_address_pool = "172.16.0.0/24"
