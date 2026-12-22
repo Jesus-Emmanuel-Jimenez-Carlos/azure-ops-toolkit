@@ -21,6 +21,18 @@ Toolkit de automatización para la operación diaria de Azure: gestión de ident
 | [04-azure-monitor](04-azure-monitor) | Alertas con Azure Monitor: reglas de alerta de CPU, grupos de acción, consulta de métricas y alertas activas. |
 | [05-storage-backups](05-storage-backups) | Storage Accounts y verificación de respaldos: cuentas, contenedores, blobs y puntos de recuperación con Azure Backup. |
 | [06-patch-management](06-patch-management) | Gestión de parches: evaluación y actualización de máquinas con Azure Update Manager, ventanas de mantenimiento y reporte de cumplimiento. |
+| [07-finops-costos](07-finops-costos) | FinOps y costos: alertas de presupuesto, discos sin usar que siguen cobrando y máquinas virtuales sobredimensionadas. |
+| [08-entra-id-auditoria](08-entra-id-auditoria) | Auditoría de accesos en Entra ID: usuarios inactivos, registro de MFA, acceso condicional y revisión de roles. |
+| [09-red-virtual](09-red-virtual) | Red virtual segura: VNet segmentada, subredes, NSG, VPN de punto a sitio y Bastion, con diagrama. |
+| [10-iac](10-iac) | Infraestructura como código: la red segura del módulo 09 declarada en Bicep y en Terraform, desplegada y destruida con un comando. |
+
+## Comparativas multi-nube
+
+El mismo concepto, aplicado en Azure, AWS y Google Cloud.
+
+| Comparativa | Qué resuelve |
+| ----------- | ------------ |
+| [comparativas/identidad](comparativas/identidad) | Identidad en tres nubes: Entra ID, AWS IAM Identity Center y GCP Cloud Identity — el mismo modelo de accesos con otros nombres. |
 
 ## Requisitos
 
