@@ -192,6 +192,136 @@ cambian los nombres de los servicios.
   aprovisionamiento). Las personas se gestionan en un solo directorio y
   cada nube recibe solo lo que necesita.
 
+## Dos huecos que la federación no cierra
+
+Federar las tres nubes a un solo proveedor de identidad deja la baja en
+un solo sitio: se desactiva a la persona en el directorio que gobierna y
+el acceso se corta en Azure, en AWS y en GCP. Eso es cierto para todo lo
+que pasa por el proveedor federado. Hay dos casos que no pasan por él y
+que sobreviven a la baja si no se tratan aparte: las identidades locales
+y las sesiones ya emitidas.
+
+### 1. Identidades locales que no pasan por la federación
+
+Una identidad local es una identidad creada directamente en una nube, que
+esa nube autentica por su cuenta y que el proveedor federado nunca ve. La
+sincronización SCIM no la crea, el directorio federado no la desactiva y
+la baja en Entra ID no cambia nada para ella: la clave sigue siendo
+válida porque la valida la propia nube, no el proveedor de identidad.
+
+| Nube | Identidad local | La credencial que sobrevive |
+| ---- | --------------- | --------------------------- |
+| Microsoft Entra ID (Azure) | Entidad de servicio de un registro de aplicación, con secreto de cliente o certificado | El secreto o el certificado: quien lo tiene entra como la aplicación aunque la persona ya no exista |
+| AWS IAM Identity Center | Usuario IAM creado directamente en una cuenta, fuera de Identity Center, con claves de acceso o contraseña de consola | Las claves de acceso: no pasan por el portal SSO ni por el proveedor federado |
+| GCP Cloud Identity | Cuenta de servicio con una clave descargada (archivo JSON); también un usuario creado directamente en Cloud Identity en lugar de sincronizado desde el proveedor | El archivo JSON: quien lo tiene entra aunque la persona ya no exista |
+
+Tres precisiones:
+
+- **En Entra ID no hay claves de usuario de larga duración** como en AWS.
+  El equivalente es la credencial de una entidad de servicio: un secreto
+  de cliente o un certificado de un registro de aplicación. La identidad
+  administrada (*managed identity*) es el patrón seguro porque va ligada
+  al recurso y no se puede llevar nadie: donde se pueda, se usa identidad
+  administrada y no secreto.
+- **Las cuentas de acceso de emergencia existen a propósito.** Son cuentas
+  locales excluidas del acceso condicional, para entrar si el proveedor
+  federado falla. No se eliminan: se inventarían aparte, con su secreto
+  guardado fuera del alcance diario y con su uso revisado en los registros.
+- **La clave raíz de AWS no debe existir.** Si una cuenta de AWS tiene
+  claves de acceso en su usuario raíz, se eliminan: el raíz no se usa a
+  diario y se guarda con MFA.
+
+La línea base es la misma en las tres nubes: inventario de credenciales
+de larga duración, sin claves para personas, rotación de las que existen
+y retiro de las que nadie usa. La federación no las cubre porque nunca
+pasan por el proveedor federado: hay que buscarlas en cada nube.
+
+```bash
+# Credenciales de un registro de aplicación en Entra ID (solo metadatos: el valor del secreto no se muestra)
+az ad app credential list --id "<id-de-la-aplicacion>" -o table
+
+# Entidades de servicio del directorio
+az ad sp list --query "[].{nombre:displayName, id:appId}" -o table
+
+# Usuarios IAM de una cuenta de AWS
+aws iam list-users --query 'Users[].UserName' --output table
+
+# Claves de acceso de un usuario IAM
+aws iam list-access-keys --user-name "<usuario>" \
+  --query 'AccessKeyMetadata[].{id:AccessKeyId, estado:Status, creado:CreateDate}' --output table
+
+# Último uso de una clave de acceso (una clave sin uso es la primera candidata a retirarse)
+aws iam get-access-key-last-used --access-key-id "<id-de-la-clave>" \
+  --query 'AccessKeyLastUsed.{ultimoUso:LastUsedDate, servicio:ServiceName}'
+
+# Claves de una cuenta de servicio en GCP
+gcloud iam service-accounts keys list --iam-account="<correo-de-la-cuenta-de-servicio>" \
+  --format="table(name, keyType, validAfterTime, validBeforeTime)"
+
+# Cuentas de servicio de un proyecto
+gcloud iam service-accounts list --project="<id-del-proyecto>" \
+  --format="table(email, displayName, disabled)"
+```
+
+### 2. Sesiones y tokens ya emitidos
+
+Desactivar una cuenta impide los inicios de sesión nuevos; no siempre
+cierra lo que ya está abierto. Cada nube trata distinto lo ya emitido:
+
+- **Entra ID:** revocar las sesiones (desde el centro de administración
+  de Entra ID, `revokeSignInSessions` en Microsoft Graph) invalida los
+  tokens de actualización: la sesión no se renueva. Los tokens de acceso
+  ya emitidos siguen válidos hasta que caducan, alrededor de una hora.
+  Hay una ventana de hasta una hora entre la revocación y la caducidad.
+- **AWS:** las credenciales temporales de un rol asumido no se pueden
+  revocar directamente. El control es una política que niega las
+  solicitudes de tokens emitidos antes de un momento dado (condición
+  sobre `aws:TokenIssueTime`): todo lo emitido antes de la baja se
+  rechaza aunque aún no haya caducado. La duración de la sesión del
+  conjunto de permisos (por omisión 1 hora, hasta 12 horas) acota la
+  ventana.
+- **GCP:** los tokens de actualización de un usuario se pueden revocar
+  desde la administración, y los tokens de acceso caducan en una hora.
+  Desactivar la cuenta de servicio o eliminar sus claves impide que se
+  emitan tokens nuevos.
+
+Por eso una baja urgente no termina al desactivar la cuenta: termina al
+revocar las sesiones y al comprobar en los registros que no hubo accesos
+después de la baja. La baja se confirma en el informe de auditoría de
+cada nube, no en la consola donde se hizo el cambio.
+
+### La baja completa: federación, locales y sesiones
+
+En orden, de lo que corta el acceso primero a lo que lo confirma:
+
+1. **Desactivar la cuenta en el directorio que gobierna a las personas**
+   (Entra ID, si es el federado) y retirar a la persona de los grupos en
+   las tres nubes, o verificar que la sincronización SCIM lo hizo. Esto
+   cierra los inicios de sesión nuevos por el camino federado.
+2. **Revocar las sesiones emitidas en cada nube:** en Entra ID, revocar
+   las sesiones; en AWS, aplicar la negación por momento de emisión del
+   token y retirar las asignaciones de conjuntos de permisos; en GCP,
+   revocar los tokens de actualización.
+3. **Retirar las identidades locales ligadas a la persona:** desactivar y
+   eliminar las claves de acceso IAM en AWS; eliminar las claves
+   descargadas de cuentas de servicio en GCP (o desactivar la cuenta de
+   servicio); retirar los secretos y certificados de los registros de
+   aplicación que la persona poseía en Entra ID.
+4. **Retirar las asignaciones que quedan:** asignaciones de conjuntos de
+   permisos en AWS, vinculaciones IAM en GCP y asignaciones de rol en
+   Azure, o verificar que la retirada del grupo ya las retiró.
+5. **Comprobar en los registros de cada nube que no hubo accesos después
+   de la baja:** registros de inicio de sesión de Entra ID, CloudTrail en
+   AWS y registros de auditoría de Cloud en GCP.
+6. **Registrar la baja con su hora y su evidencia.** La confirmación es
+   el informe de auditoría, no la consola donde se hizo el cambio.
+
+La federación cierra la puerta principal. Las identidades locales y las
+sesiones ya emitidas son las puertas laterales: la baja está completa
+solo cuando las tres están cerradas. La tabla de equivalencias del Día 10
+(`comparativas/identidad/tabla-equivalencias.md`) traduce fila por fila
+cada control de esta guía entre las tres nubes.
+
 ## Cuándo conviene cada modelo
 
 - **Entra ID** es el centro cuando la organización ya vive en Microsoft
