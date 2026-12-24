@@ -33,6 +33,7 @@ El mismo concepto, aplicado en Azure, AWS y Google Cloud.
 | Comparativa | Qué resuelve |
 | ----------- | ------------ |
 | [comparativas/identidad](comparativas/identidad) | Identidad en tres nubes: Entra ID, AWS IAM Identity Center y GCP Cloud Identity — el mismo modelo de accesos con otros nombres. |
+| [comparativas/respaldos](comparativas/respaldos) | Respaldos en tres nubes: Azure Backup, AWS Backup y GCP Backup and DR — el mismo modelo de respaldo y recuperación, con la prueba de restauración documentada. |
 
 ## Requisitos
 
