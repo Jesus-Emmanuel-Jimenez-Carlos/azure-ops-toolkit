@@ -34,6 +34,7 @@ El mismo concepto, aplicado en Azure, AWS y Google Cloud.
 | ----------- | ------------ |
 | [comparativas/identidad](comparativas/identidad) | Identidad en tres nubes: Entra ID, AWS IAM Identity Center y GCP Cloud Identity — el mismo modelo de accesos con otros nombres. |
 | [comparativas/respaldos](comparativas/respaldos) | Respaldos en tres nubes: Azure Backup, AWS Backup y GCP Backup and DR — el mismo modelo de respaldo y recuperación, con la prueba de restauración documentada. |
+| [comparativas/monitoreo](comparativas/monitoreo) | Monitoreo en tres nubes: Azure Monitor, Amazon CloudWatch y Google Cloud Monitoring — el mismo modelo de métricas, alertas y registros, con la misma alerta de CPU en las tres. |
 
 ## Requisitos
 
