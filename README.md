@@ -37,6 +37,13 @@ El mismo concepto, aplicado en Azure, AWS y Google Cloud.
 | [comparativas/monitoreo](comparativas/monitoreo) | Monitoreo en tres nubes: Azure Monitor, Amazon CloudWatch y Google Cloud Monitoring — el mismo modelo de métricas, alertas y registros, con la misma alerta de CPU en las tres. |
 | [comparativas/costos-redes](comparativas/costos-redes) | Costos y redes en tres nubes: Cost Management, Cost Explorer y Billing para el gasto, y VNet, VPC y VPC para la red — la tabla comparativa maestra. |
 
+## Cierre de la serie
+
+[comparativas/cierre.md](comparativas/cierre.md) — qué se operó en tres nubes
+del 14 al 29 de diciembre de 2026 (10 módulos de Azure y 4 comparativas
+multi-nube), las cifras que se repiten en toda la serie y qué sigue: AZ-104,
+ITIL Foundation, AZ-305 y SC-300. Release v2.0 del toolkit.
+
 ## Requisitos
 
 - Una suscripción de Azure. Se recomienda usar una suscripción no productiva para validar los scripts antes de ejecutarlos en producción.
